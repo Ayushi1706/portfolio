@@ -1,280 +1,284 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ayushi Singh</title>
-<meta name="claude:search" content="Interactive 3D WebGL portfolio for Ayushi Singh, a computer engineering student focused on backend systems. Scrolling flies the camera through deep space past three textured planets, one per project, into a draggable 3D sphere of skills and on to a distant star.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-:root{
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-  color-scheme:dark;--bg:#04060c;--ink:#e8ecf4;--mute:#8a94a8;--rule:#1c2436;--blue:#7db4ff;
-  --serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
-html{scroll-behavior:smooth}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-#prog{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:2px;width:0;background:var(--blue);z-index:31}
-nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;display:flex;justify-content:space-between;padding:16px 28px;font:400 11px var(--mono);letter-spacing:.14em;background:linear-gradient(rgba(4,6,12,.85),transparent)}
-nav div{display:flex;gap:26px}
-nav a{color:var(--mute);text-decoration:none;text-transform:uppercase}nav a:hover{color:var(--ink)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
-main{position:relative;z-index:1}
-.stop{min-height:100vh;display:flex;align-items:center;padding:90px 6vw 60px}
-.stop.r{justify-content:flex-end}
-.panel{max-width:470px;background:rgba(5,8,16,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:14px;padding:24px 28px}
-h2{font:400 clamp(52px,9vw,84px)/1 var(--serif);margin:0 0 20px}
-h3{font:400 34px/1.1 var(--serif);margin:0 0 4px}
-.st{font:400 11px var(--mono);letter-spacing:.08em;color:var(--blue);margin:0 0 12px}
-.panel ul{margin:0 0 14px;padding-left:18px;color:#c6cedc}.panel li{margin:5px 0}
-.go{font:500 13px var(--mono);color:var(--blue);text-underline-offset:4px}
-.about{display:grid;grid-template-columns:190px minmax(0,560px);gap:40px;align-items:center}
-.photo{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;font:400 70px var(--serif);background:radial-gradient(circle at 35% 30%,#2b3d63,#0b1224 70%);border:3px solid #16213a;box-shadow:0 0 0 6px #0b1224,0 0 60px rgba(125,180,255,.3)}
-dl{display:grid;grid-template-columns:140px 1fr;gap:10px 18px;margin:0 0 22px;font-size:14px}
-dt{font:400 10px/2.2 var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}dd{margin:0}
-.icons{display:flex;gap:10px}
-.icons a{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:8px;background:#0a0f1c;color:var(--ink)}
-.icons a:hover{border-color:var(--blue);color:var(--blue)}
-.icons svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.skills{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:110px}
-.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}
-.pills button{display:flex;align-items:center;gap:8px;font:400 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:8px 16px;border:1px solid var(--rule);background:rgba(8,12,22,.85);color:var(--mute);border-radius:99px;cursor:pointer}
-.pills button{--d:#7db4ff}
-.pills button i{width:6px;height:6px;border-radius:50%;background:var(--d,#7db4ff)}
-.pills button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#04101f}
-.drag{flex:1;width:100%;min-height:55vh;cursor:grab;touch-action:pan-y}
-.hint{font:400 10px var(--mono);letter-spacing:.24em;color:#5b6680;text-transform:uppercase;margin:0}
-.ach{display:grid;gap:14px;max-width:520px}
-.ach div{background:rgba(5,8,16,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:12px;padding:18px 22px}
-.ach b{font:400 28px/1.15 var(--serif);display:block;margin-bottom:4px}
-.ach p{margin:0;color:#c6cedc;font-size:15px}
-footer{position:relative;z-index:1;text-align:center;font:400 10px var(--mono);letter-spacing:.2em;color:#5b6680;padding:40px 0;text-transform:uppercase}
-body.loading{overflow:hidden}
-#loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:22px;transition:opacity .7s,visibility .7s}
-#loader.out{opacity:0;visibility:hidden}
-.lp{position:relative;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#9ad6c8,#3c8e86 58%,#12303a);box-shadow:inset -10px -8px 18px rgba(0,0,0,.6),0 0 40px rgba(90,200,190,.35)}
-.lp::before{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px solid #24304a;animation:spin 2.4s linear infinite}
-.lp::after{content:"";position:absolute;left:50%;top:-27px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue);transform-origin:4px 62px;animation:spin 2.4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.lname{font:400 11px var(--mono);letter-spacing:.3em;color:var(--mute);margin-top:18px}
-.lbar{width:220px;height:2px;background:var(--rule);overflow:hidden}.lbar i{display:block;height:100%;width:0;background:var(--blue)}
-.lpct{font:400 10px var(--mono);letter-spacing:.2em;color:#5b6680}
-@media(prefers-reduced-motion:reduce){.lp::before,.lp::after{animation:none}}
-.cform{display:grid;gap:12px;width:min(460px,100%)}
-.cform label{font:400 10px var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase;display:grid;gap:6px}
-.cform input,.cform textarea{font:400 15px var(--sans);color:var(--ink);background:rgba(10,15,28,.9);border:1px solid var(--rule);border-radius:8px;padding:11px 13px;width:100%}
-.cform input:focus,.cform textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
-.cform textarea{min-height:120px;resize:vertical}
-.cform button{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:13px 18px;border:0;border-radius:99px;background:var(--blue);color:#04101f;cursor:pointer}
-.cform button:disabled{opacity:.6;cursor:wait}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-#cstatus{min-height:1.5em;margin:0;font-size:14px;color:var(--blue)}
-.nogl #gl{display:none}.nogl body{background:radial-gradient(circle at 50% 30%,#10182c,#04060c)}
-@media(max-width:800px){.about{grid-template-columns:1fr;gap:22px}.photo{width:130px;height:130px;font-size:48px}dl{grid-template-columns:100px 1fr}nav{padding:12px 16px}nav div{gap:12px}
- .stop{align-items:flex-end;padding:90px 16px 40px}.panel{max-width:none;width:100%;padding:18px 20px}.stop.r{justify-content:flex-start}.stop.ab{align-items:center}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ayushi Singh</title>
+  <meta name="claude:search" content="Interactive 3D WebGL portfolio for Ayushi Singh, a computer engineering student focused on backend systems. Scrolling flies the camera through deep space past three textured planets, one per project, into a draggable 3D sphere of skills and on to a distant star.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root{
+      box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+      color-scheme:dark;--bg:#04060c;--ink:#e8ecf4;--mute:#8a94a8;--rule:#1c2436;--blue:#7db4ff;
+      --serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+    html{scroll-behavior:smooth}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+    #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+    #prog{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:2px;width:0;background:var(--blue);z-index:31}
+    nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;display:flex;justify-content:space-between;padding:16px 28px;font:400 11px var(--mono);letter-spacing:.14em;background:linear-gradient(rgba(4,6,12,.85),transparent)}
+    nav div{display:flex;gap:26px}
+    nav a{color:var(--mute);text-decoration:none;text-transform:uppercase}nav a:hover{color:var(--ink)}
+    :focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+    main{position:relative;z-index:1}
+    .stop{min-height:100vh;display:flex;align-items:center;padding:90px 6vw 60px}
+    .stop.r{justify-content:flex-end}
+    .panel{max-width:470px;background:rgba(5,8,16,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:14px;padding:24px 28px}
+    h2{font:400 clamp(52px,9vw,84px)/1 var(--serif);margin:0 0 20px}
+    h3{font:400 34px/1.1 var(--serif);margin:0 0 4px}
+    .st{font:400 11px var(--mono);letter-spacing:.08em;color:var(--blue);margin:0 0 12px}
+    .panel ul{margin:0 0 14px;padding-left:18px;color:#c6cedc}.panel li{margin:5px 0}
+    .go{font:500 13px var(--mono);color:var(--blue);text-underline-offset:4px}
+    .about{display:grid;grid-template-columns:190px minmax(0,560px);gap:40px;align-items:center}
+    .photo{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;font:400 70px var(--serif);background:radial-gradient(circle at 35% 30%,#2b3d63,#0b1224 70%);border:3px solid #16213a;box-shadow:0 0 0 6px #0b1224,0 0 60px rgba(125,180,255,.3)}
+    dl{display:grid;grid-template-columns:140px 1fr;gap:10px 18px;margin:0 0 22px;font-size:14px}
+    dt{font:400 10px/2.2 var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}dd{margin:0}
+    .icons{display:flex;gap:10px}
+    .icons a{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:8px;background:#0a0f1c;color:var(--ink)}
+    .icons a:hover{border-color:var(--blue);color:var(--blue)}
+    .icons svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .skills{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:110px}
+    .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}
+    .pills button{display:flex;align-items:center;gap:8px;font:400 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:8px 16px;border:1px solid var(--rule);background:rgba(8,12,22,.85);color:var(--mute);border-radius:99px;cursor:pointer}
+    .pills button{--d:#7db4ff}
+    .pills button i{width:6px;height:6px;border-radius:50%;background:var(--d,#7db4ff)}
+    .pills button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#04101f}
+    .drag{flex:1;width:100%;min-height:55vh;cursor:grab;touch-action:pan-y}
+    .hint{font:400 10px var(--mono);letter-spacing:.24em;color:#5b6680;text-transform:uppercase;margin:0}
+    .ach{display:grid;gap:14px;max-width:520px}
+    .ach div{background:rgba(5,8,16,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:12px;padding:18px 22px}
+    .ach b{font:400 28px/1.15 var(--serif);display:block;margin-bottom:4px}
+    .ach p{margin:0;color:#c6cedc;font-size:15px}
+    footer{position:relative;z-index:1;text-align:center;font:400 10px var(--mono);letter-spacing:.2em;color:#5b6680;padding:40px 0;text-transform:uppercase}
+    body.loading{overflow:hidden}
+    #loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:22px;transition:opacity .7s,visibility .7s}
+    #loader.out{opacity:0;visibility:hidden}
+    .lp{position:relative;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#9ad6c8,#3c8e86 58%,#12303a);box-shadow:inset -10px -8px 18px rgba(0,0,0,.6),0 0 40px rgba(90,200,190,.35)}
+    .lp::before{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px solid #24304a;animation:spin 2.4s linear infinite}
+    .lp::after{content:"";position:absolute;left:50%;top:-27px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue);transform-origin:4px 62px;animation:spin 2.4s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .lname{font:400 11px var(--mono);letter-spacing:.3em;color:var(--mute);margin-top:18px}
+    .lbar{width:220px;height:2px;background:var(--rule);overflow:hidden}.lbar i{display:block;height:100%;width:0;background:var(--blue)}
+    .lpct{font:400 10px var(--mono);letter-spacing:.2em;color:#5b6680}
+    @media(prefers-reduced-motion:reduce){.lp::before,.lp::after{animation:none}}
+    .cform{display:grid;gap:12px;width:min(460px,100%)}
+    .cform label{font:400 10px var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase;display:grid;gap:6px}
+    .cform input,.cform textarea{font:400 15px var(--sans);color:var(--ink);background:rgba(10,15,28,.9);border:1px solid var(--rule);border-radius:8px;padding:11px 13px;width:100%}
+    .cform input:focus,.cform textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+    .cform textarea{min-height:120px;resize:vertical}
+    .cform button{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:13px 18px;border:0;border-radius:99px;background:var(--blue);color:#04101f;cursor:pointer}
+    .cform button:disabled{opacity:.6;cursor:wait}
+    .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+    #cstatus{min-height:1.5em;margin:0;font-size:14px;color:var(--blue)}
+    .nogl #gl{display:none}.nogl body{background:radial-gradient(circle at 50% 30%,#10182c,#04060c)}
+    @media(max-width:800px){.about{grid-template-columns:1fr;gap:22px}.photo{width:130px;height:130px;font-size:48px}dl{grid-template-columns:100px 1fr}nav{padding:12px 16px}nav div{gap:12px}
+      .stop{align-items:flex-end;padding:90px 16px 40px}.panel{max-width:none;width:100%;padding:18px 20px}.stop.r{justify-content:flex-start}.stop.ab{align-items:center}}
+  </style>
 </head>
 <body>
 <div id="loader" role="status" aria-label="Loading"><div class="lp"></div><div class="lname">AYUSHI SINGH</div><div class="lbar"><i id="lbar"></i></div><div class="lpct" id="lpct">0%</div></div>
 <canvas id="gl" aria-hidden="true"></canvas><div id="prog"></div>
 <nav><span>AYUSHI</span><div><a href="#about">About</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#achievements">Achievements</a><a href="#contact">Contact</a></div></nav>
 <main>
-<section class="stop ab" id="about" data-z="12">
-  <div class="about">
-    <!-- Swap the initials for an <img> of your photo if you like -->
-    <div class="photo" aria-hidden="true">AS</div>
-    <div>
-      <dl>
-        <dt>Name</dt><dd>Ayushi Singh</dd>
-        <dt>Institution</dt><dd>Thakur College of Engineering and Technology</dd>
-        <dt>Program</dt><dd>Computer Engineering, Undergraduate</dd>
-        <dt>Specialization</dt><dd>Backend Systems</dd>
-        <dt>CGPA</dt><dd>9.68 / 10</dd>
-        <dt>Interests</dt><dd>Distributed systems, System Design, DSA</dd>
-      </dl>
-      <div class="icons">
-        <a href="mailto:ayushi1705singh@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
-        <a href="https://github.com/Ayushi1706" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></a>
-        <a href="https://linkedin.com/in/ayushi-singh-278400349" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></a>
+  <section class="stop ab" id="about" data-z="12">
+    <div class="about">
+      <!-- Swap the initials for an <img> of your photo if you like -->
+      <div class="photo" aria-hidden="true">AS</div>
+      <div>
+        <dl>
+          <dt>Name</dt><dd>Ayushi Singh</dd>
+          <dt>Institution</dt><dd>Thakur College of Engineering and Technology</dd>
+          <dt>Program</dt><dd>Computer Engineering, Undergraduate</dd>
+          <dt>Specialization</dt><dd>Backend Systems</dd>
+          <dt>CGPA</dt><dd>9.68 / 10</dd>
+          <dt>Interests</dt><dd>Distributed systems, System Design, DSA</dd>
+        </dl>
+        <div class="icons">
+          <a href="mailto:ayushi1705singh@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+          <a href="https://github.com/Ayushi1706" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></a>
+          <a href="https://linkedin.com/in/ayushi-singh-278400349" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></a>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="stop" id="projects" data-z="-26">
-  <div class="panel"><h2>Projects</h2>
-    <h3>Distributed URL Shortener</h3><p class="st">Spring Boot · PostgreSQL · Redis · Kafka · Docker</p>
-    <ul><li>Redis cache-aside cut redirect latency from 50ms to 5–10ms and repeat database lookups by 90%.</li><li>Kafka pipeline records click, referrer and geo analytics without slowing redirects.</li><li>JWT auth, rate limiting, custom aliases, link expiry and Base62 short codes.</li></ul>
-    <a class="go" href="https://github.com/Ayushi1706">View on GitHub</a></div>
-</section>
-<section class="stop r" data-z="-56">
-  <div class="panel"><h3>Equora, Expense Splitting</h3><p class="st">React.js · Spring Boot · PostgreSQL · Maven · Docker</p>
-    <ul><li>30+ REST APIs across 7 modules, from groups and expenses to settlements and notifications.</li><li>Balance engine handles equal and exact splits and computes net balances per member.</li><li>BCrypt, JWT, role-based access and a custom Spring Security filter chain.</li></ul>
-    <a class="go" href="https://github.com/Ayushi1706">View on GitHub</a></div>
-</section>
-<section class="stop" data-z="-86">
-  <div class="panel"><h3>StudyNotion, EdTech Platform</h3><p class="st">React.js · Node.js · Express.js · MongoDB</p>
-    <ul><li>Separate student and instructor dashboards with JWT and role-based access.</li><li>25+ REST APIs for courses, profiles, ratings, reviews and payments.</li><li>Razorpay checkout with order verification and automatic course enrollment.</li></ul>
-    <a class="go" href="https://github.com/Ayushi1706">View on GitHub</a></div>
-</section>
+  <section class="stop" id="projects" data-z="-26">
+    <div class="panel"><h2>Projects</h2>
+      <h3>Distributed URL Shortener</h3><p class="st">Spring Boot · PostgreSQL · Redis · Kafka · Docker</p>
+      <ul><li>Redis cache-aside cut redirect latency from 50ms to 5–10ms and repeat database lookups by 90%.</li><li>Kafka pipeline records click, referrer and geo analytics without slowing redirects.</li><li>JWT auth, rate limiting, custom aliases, link expiry and Base62 short codes.</li></ul>
+      <a class="go" href="https://github.com/Ayushi1706">View on GitHub</a></div>
+  </section>
+  <section class="stop r" data-z="-56">
+    <div class="panel"><h3>Equora, Expense Splitting</h3><p class="st">React.js · Spring Boot · PostgreSQL · Maven · Docker</p>
+      <ul><li>30+ REST APIs across 7 modules, from groups and expenses to settlements and notifications.</li><li>Balance engine handles equal and exact splits and computes net balances per member.</li><li>BCrypt, JWT, role-based access and a custom Spring Security filter chain.</li></ul>
+      <a class="go" href="https://github.com/Ayushi1706">View on GitHub</a></div>
+  </section>
+  <section class="stop" data-z="-86">
+    <div class="panel"><h3>StudyNotion, EdTech Platform</h3><p class="st">React.js · Node.js · Express.js · MongoDB</p>
+      <ul><li>Separate student and instructor dashboards with JWT and role-based access.</li><li>25+ REST APIs for courses, profiles, ratings, reviews and payments.</li><li>Razorpay checkout with order verification and automatic course enrollment.</li></ul>
+      <a class="go" href="https://github.com/Ayushi1706">View on GitHub</a></div>
+  </section>
 
-<section class="stop skills" id="skills" data-z="-128">
-  <h2>Skills</h2>
-  <div class="pills" id="pills" role="group" aria-label="Filter skills"></div>
-  <div class="drag" id="drag" aria-label="Drag to spin the 3D skill sphere"></div>
-  <p class="hint">Drag to spin</p>
-</section>
+  <section class="stop skills" id="skills" data-z="-128">
+    <h2>Skills</h2>
+    <div class="pills" id="pills" role="group" aria-label="Filter skills"></div>
+    <div class="drag" id="drag" aria-label="Drag to spin the 3D skill sphere"></div>
+    <p class="hint">Drag to spin</p>
+  </section>
 
-<section class="stop" id="achievements" data-z="-166">
-  <div class="ach">
-    <h2>Achievements</h2>
-    <div><b>Oracle Cloud Infrastructure 2025</b><p>Certified Generative AI Professional.</p></div>
-    <div><b>400+ DSA problems</b><p>Solved on LeetCode in Java across arrays, trees, graphs, DP and sliding window.</p></div>
-  </div>
-</section>
-<section class="stop" id="contact" data-z="-175">
-  <div class="panel"><h2>Contact</h2>
-    <p style="margin:0 0 16px;color:#c6cedc">Have an idea, an internship or a backend problem to solve? Send me a message.</p>
-    <form class="cform" id="cform" novalidate>
-      <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
-      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
-      <label>Message<textarea name="message" required minlength="10" maxlength="2000"></textarea></label>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit">Send message</button>
-      <p id="cstatus" aria-live="polite"></p>
-    </form>
-  </div>
-</section>
+  <section class="stop" id="achievements" data-z="-166">
+    <div class="ach">
+      <h2>Achievements</h2>
+      <div><b>Oracle Cloud Infrastructure 2025</b><p>Certified Generative AI Professional.</p></div>
+      <div><b>400+ DSA problems</b><p>Solved on LeetCode in Java across arrays, trees, graphs, DP and sliding window.</p></div>
+    </div>
+  </section>
+  <section class="stop" id="contact" data-z="-175">
+    <div class="panel"><h2>Contact</h2>
+      <p style="margin:0 0 16px;color:#c6cedc">Have an idea, an internship or a backend problem to solve? Send me a message.</p>
+      <form class="cform" id="cform" novalidate>
+        <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+        <label>Message<textarea name="message" required minlength="10" maxlength="2000"></textarea></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit">Send message</button>
+        <p id="cstatus" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
 </main>
 <footer>© 2026 Ayushi Singh</footer>
 
 <script>
-(function(){const L=document.getElementById("loader"),bar=document.getElementById("lbar"),pct=document.getElementById("lpct"),t0=performance.now();
-let p=0,sc=false,fn=false,end=false;document.body.classList.add("loading");
-addEventListener("scene-ready",()=>sc=true);
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>fn=true);
-function finish(){if(end)return;end=true;L.classList.add("out");document.body.classList.remove("loading");setTimeout(()=>L.remove(),800)}
-(function tick(){const el=performance.now()-t0,ok=sc&&fn,target=ok?100:88;p+=(target-p)*.06+.08;if(p>100)p=100;
- bar.style.width=p+"%";pct.textContent=Math.round(p)+"%";
- if((ok&&p>=99.5&&el>1400)||el>9000){bar.style.width="100%";pct.textContent="100%";finish();return}requestAnimationFrame(tick)})()})();
+  (function(){const L=document.getElementById("loader"),bar=document.getElementById("lbar"),pct=document.getElementById("lpct"),t0=performance.now();
+    let p=0,sc=false,fn=false,end=false;document.body.classList.add("loading");
+    addEventListener("scene-ready",()=>sc=true);
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>fn=true);
+    function finish(){if(end)return;end=true;L.classList.add("out");document.body.classList.remove("loading");setTimeout(()=>L.remove(),800)}
+    (function tick(){const el=performance.now()-t0,ok=sc&&fn,target=ok?100:88;p+=(target-p)*.06+.08;if(p>100)p=100;
+      bar.style.width=p+"%";pct.textContent=Math.round(p)+"%";
+      if((ok&&p>=99.5&&el>1400)||el>9000){bar.style.width="100%";pct.textContent="100%";finish();return}requestAnimationFrame(tick)})()})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(function(){
-const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let R;
-try{R=new THREE.WebGLRenderer({canvas:document.getElementById("gl"),antialias:true,alpha:false});}catch(e){document.documentElement.classList.add("nogl");dispatchEvent(new Event("scene-ready"));return}
-if(!window.THREE){document.documentElement.classList.add("nogl");dispatchEvent(new Event("scene-ready"));return}
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;R.setClearColor(0x04060c);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,500);cam.position.set(0,0,12);
-scene.add(new THREE.AmbientLight(0x8899bb,.45));
-const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(6,4,10);scene.add(sun);
-const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
-const srgb=t=>{t.encoding=THREE.sRGBEncoding;return t};
+  (function(){
+    const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let R;
+    try{R=new THREE.WebGLRenderer({canvas:document.getElementById("gl"),antialias:true,alpha:false});}catch(e){document.documentElement.classList.add("nogl");dispatchEvent(new Event("scene-ready"));return}
+    if(!window.THREE){document.documentElement.classList.add("nogl");dispatchEvent(new Event("scene-ready"));return}
+    R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;R.setClearColor(0x04060c);
+    const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,500);cam.position.set(0,0,12);
+    scene.add(new THREE.AmbientLight(0x8899bb,.45));
+    const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(6,4,10);scene.add(sun);
+    const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+    const srgb=t=>{t.encoding=THREE.sRGBEncoding;return t};
 
-/* stars */
-const SN=4200,sp=new Float32Array(SN*3),sc=new Float32Array(SN*3),rs=rng(7),cc=new THREE.Color();
-for(let i=0;i<SN;i++){sp[i*3]=(rs()-.5)*320;sp[i*3+1]=(rs()-.5)*200;sp[i*3+2]=-270+rs()*320;
-  cc.set(rs()<.18?0x9cc4ff:rs()<.1?0xffd9b0:0xffffff).multiplyScalar(.5+rs()*.5);sc.set([cc.r,cc.g,cc.b],i*3)}
-const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(sp,3));sg.setAttribute("color",new THREE.BufferAttribute(sc,3));
-scene.add(new THREE.Points(sg,new THREE.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.95,depthWrite:false})));
+    /* stars */
+    const SN=4200,sp=new Float32Array(SN*3),sc=new Float32Array(SN*3),rs=rng(7),cc=new THREE.Color();
+    for(let i=0;i<SN;i++){sp[i*3]=(rs()-.5)*320;sp[i*3+1]=(rs()-.5)*200;sp[i*3+2]=-270+rs()*320;
+      cc.set(rs()<.18?0x9cc4ff:rs()<.1?0xffd9b0:0xffffff).multiplyScalar(.5+rs()*.5);sc.set([cc.r,cc.g,cc.b],i*3)}
+    const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(sp,3));sg.setAttribute("color",new THREE.BufferAttribute(sc,3));
+    scene.add(new THREE.Points(sg,new THREE.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.95,depthWrite:false})));
 
-/* glow sprites and nebulae */
-function glowTex(col){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);
-  g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128);return srgb(new THREE.CanvasTexture(c))}
-function glow(col,size,op,x,y,z){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(col),transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(size,size,1);s.position.set(x,y,z);scene.add(s);return s}
-[[-30,12,-40,"rgba(60,90,255,1)",110],[40,-14,-70,"rgba(150,70,220,1)",120],[-34,-10,-110,"rgba(40,160,170,1)",110],[34,16,-140,"rgba(80,90,230,1)",130],[-28,14,-170,"rgba(200,80,140,1)",110]]
-  .forEach(n=>glow(n[3],n[4],.2,n[0],n[1],n[2]));
+    /* glow sprites and nebulae */
+    const gcache={};
+    function glowTex(col){if(gcache[col])return gcache[col];const rgb=col.replace(/,\s*1\)$/,""),S=512,c=document.createElement("canvas");c.width=c.height=S;
+      const x=c.getContext("2d"),g=x.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);
+      /* same RGB at every stop, only alpha falls off: no colour shift, smooth edge */
+      [[0,1],[.15,.62],[.35,.28],[.6,.09],[.8,.025],[1,0]].forEach(s=>g.addColorStop(s[0],rgb+","+s[1]+")"));
+      x.fillStyle=g;x.fillRect(0,0,S,S);return gcache[col]=srgb(new THREE.CanvasTexture(c))}
+    function glow(col,size,op,x,y,z){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(col),transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,dithering:true}));s.scale.set(size,size,1);s.position.set(x,y,z);scene.add(s);return s}
+    [[-30,12,-40,"rgba(60,90,255,1)",110],[40,-14,-70,"rgba(150,70,220,1)",120],[-34,-10,-110,"rgba(40,160,170,1)",110],[34,16,-140,"rgba(80,90,230,1)",130],[-28,14,-170,"rgba(200,80,140,1)",110]]
+            .forEach(n=>glow(n[3],n[4],.2,n[0],n[1],n[2]));
 
-/* planets */
-function planetTex(type,pal,seed){const r=rng(seed),c=document.createElement("canvas");c.width=512;c.height=256;const x=c.getContext("2d"),P=()=>pal[Math.floor(r()*pal.length)];
-  x.fillStyle=pal[0];x.fillRect(0,0,512,256);
-  if(type==="gas"){let y=0;while(y<256){const h=6+r()*26;x.fillStyle=P();x.globalAlpha=.5+r()*.5;x.fillRect(0,y,512,h);y+=h}
-    x.globalAlpha=.25;for(let i=0;i<170;i++){x.fillStyle=P();x.beginPath();x.ellipse(r()*512,r()*256,10+r()*40,2+r()*6,0,0,6.283);x.fill()}}
-  else{x.globalAlpha=.22;for(let i=0;i<150;i++){x.fillStyle=P();x.beginPath();x.ellipse(r()*512,r()*256,8+r()*40,6+r()*26,r()*3,0,6.283);x.fill()}
-    x.globalAlpha=1;for(let i=0;i<80;i++){const px=r()*512,py=r()*256,pr=3+r()*13;x.fillStyle="rgba(0,0,0,.26)";x.beginPath();x.arc(px,py,pr,0,6.283);x.fill();
-      x.strokeStyle="rgba(255,255,255,.2)";x.lineWidth=1.5;x.beginPath();x.arc(px-1,py-1,pr,0,6.283);x.stroke()}}
-  return srgb(new THREE.CanvasTexture(c))}
-function mkPlanet(tex,rad,glowCol,ringCol,z){
-  const g=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(rad,56,40),new THREE.MeshStandardMaterial({map:tex,roughness:.95,metalness:0}));
-  const a=new THREE.Mesh(new THREE.SphereGeometry(rad*1.1,32,24),new THREE.MeshBasicMaterial({color:glowCol,transparent:true,opacity:.14,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
-  g.add(m,a);
-  if(ringCol){const rg=new THREE.Group();[[1.45,1.72,.55],[1.78,2.2,.38]].forEach(q=>rg.add(new THREE.Mesh(new THREE.RingGeometry(rad*q[0],rad*q[1],96),new THREE.MeshBasicMaterial({color:ringCol,transparent:true,opacity:q[2],side:THREE.DoubleSide,depthWrite:false}))));
-    rg.rotation.set(1.2,0,.35);g.add(rg)}
-  g.userData={m,z};scene.add(g);return g}
-const planets=[
-  mkPlanet(planetTex("gas",["#2a5cc0","#6aa6ff","#1d3f94","#8fc3ff"],11),4.4,0x5a96ff,0x7fd3ea,-40),
-  mkPlanet(planetTex("rock",["#b2694b","#e8b693","#7c3f2e"],23),3.8,0xe69669,null,-70),
-  mkPlanet(planetTex("gas",["#3c8e86","#9ad6c8","#12303a","#c9ece3"],5),4.2,0x5ac8be,0x4f86e8,-100)];
-const star=new THREE.Mesh(new THREE.SphereGeometry(4.5,40,30),new THREE.MeshBasicMaterial({color:0xffe2b0}));scene.add(star);
-const starGlow=[glow("rgba(255,170,80,1)",46,.55,0,0,0),glow("rgba(255,120,60,1)",90,.25,0,0,0)];
+    /* planets */
+    function planetTex(type,pal,seed){const r=rng(seed),c=document.createElement("canvas");c.width=512;c.height=256;const x=c.getContext("2d"),P=()=>pal[Math.floor(r()*pal.length)];
+      x.fillStyle=pal[0];x.fillRect(0,0,512,256);
+      if(type==="gas"){let y=0;while(y<256){const h=6+r()*26;x.fillStyle=P();x.globalAlpha=.5+r()*.5;x.fillRect(0,y,512,h);y+=h}
+        x.globalAlpha=.25;for(let i=0;i<170;i++){x.fillStyle=P();x.beginPath();x.ellipse(r()*512,r()*256,10+r()*40,2+r()*6,0,0,6.283);x.fill()}}
+      else{x.globalAlpha=.22;for(let i=0;i<150;i++){x.fillStyle=P();x.beginPath();x.ellipse(r()*512,r()*256,8+r()*40,6+r()*26,r()*3,0,6.283);x.fill()}
+        x.globalAlpha=1;for(let i=0;i<80;i++){const px=r()*512,py=r()*256,pr=3+r()*13;x.fillStyle="rgba(0,0,0,.26)";x.beginPath();x.arc(px,py,pr,0,6.283);x.fill();
+          x.strokeStyle="rgba(255,255,255,.2)";x.lineWidth=1.5;x.beginPath();x.arc(px-1,py-1,pr,0,6.283);x.stroke()}}
+      return srgb(new THREE.CanvasTexture(c))}
+    function mkPlanet(tex,rad,glowCol,ringCol,z){
+      const g=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(rad,56,40),new THREE.MeshStandardMaterial({map:tex,roughness:.95,metalness:0}));
+      const a=new THREE.Mesh(new THREE.SphereGeometry(rad*1.1,32,24),new THREE.MeshBasicMaterial({color:glowCol,transparent:true,opacity:.14,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+      g.add(m,a);
+      if(ringCol){const rg=new THREE.Group();[[1.45,1.72,.55],[1.78,2.2,.38]].forEach(q=>rg.add(new THREE.Mesh(new THREE.RingGeometry(rad*q[0],rad*q[1],96),new THREE.MeshBasicMaterial({color:ringCol,transparent:true,opacity:q[2],side:THREE.DoubleSide,depthWrite:false}))));
+        rg.rotation.set(1.2,0,.35);g.add(rg)}
+      g.userData={m,z};scene.add(g);return g}
+    const planets=[
+      mkPlanet(planetTex("gas",["#2a5cc0","#6aa6ff","#1d3f94","#8fc3ff"],11),4.4,0x5a96ff,0x7fd3ea,-40),
+      mkPlanet(planetTex("rock",["#b2694b","#e8b693","#7c3f2e"],23),3.8,0xe69669,null,-70),
+      mkPlanet(planetTex("gas",["#3c8e86","#9ad6c8","#12303a","#c9ece3"],5),4.2,0x5ac8be,0x4f86e8,-100)];
+    const star=new THREE.Mesh(new THREE.SphereGeometry(4.5,40,30),new THREE.MeshBasicMaterial({color:0xffe2b0}));scene.add(star);
+    const starGlow=[glow("rgba(255,170,80,1)",32,.5,0,0,0),glow("rgba(255,120,60,1)",58,.18,0,0,0)];
 
-/* skill cloud */
-const CATS={Languages:["Java","JavaScript","C"],Backend:["Spring Boot","Node.js","Express.js","REST APIs","JWT","OAuth2","Spring Security","Microservices","Kafka"],
-"Data & Cache":["PostgreSQL","MongoDB","Redis","Spring Data JPA","Hibernate","Mongoose"],Frontend:["React.js","Redux Toolkit","Tailwind CSS","HTML5","CSS3"],
-"DevOps & Tools":["Docker","Maven","Git/GitHub","Render","Vercel","Postman","IntelliJ IDEA","System Design"]};
-const COL=["#7db4ff","#b49cff","#4fd1b8","#ffb070","#ff8fb0"],names=Object.keys(CATS),words=[],cloud=new THREE.Group();cloud.position.set(0,0,-140);scene.add(cloud);
-function build(){let i=0;const N=Object.values(CATS).flat().length,RAD=5.4;
-  names.forEach((c,ci)=>CATS[c].forEach(w=>{
-    const cv=document.createElement("canvas"),x=cv.getContext("2d"),f="600 56px Inter,system-ui,sans-serif";x.font=f;const tw=Math.ceil(x.measureText(w).width)+28;cv.width=tw;cv.height=88;
-    x.font=f;x.textAlign="center";x.textBaseline="middle";x.fillStyle=COL[ci];x.shadowColor=COL[ci];x.shadowBlur=12;x.fillText(w,tw/2,44);
-    const sm=new THREE.SpriteMaterial({map:srgb(new THREE.CanvasTexture(cv)),transparent:true,depthWrite:false}),s=new THREE.Sprite(sm);
-    const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.399963;s.position.set(Math.cos(th)*r*RAD,y*RAD,Math.sin(th)*r*RAD);
-    const h=.85,ar=tw/88;s.userData={ci,t:1,a:1,ar,h};s.scale.set(ar*h,h,1);cloud.add(s);words.push(s);i++}))}
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(build);
-const pills=document.getElementById("pills");
-["All",...names].forEach((n,i)=>{const b=document.createElement("button");b.innerHTML="<i></i><span></span>";b.querySelector("span").textContent=n;
-  b.style.setProperty("--d",i?COL[i-1]:"#04101f");if(!i)b.firstChild.style.display="none";b.setAttribute("aria-pressed",!i);
-  b.onclick=()=>{[...pills.children].forEach(x=>x.setAttribute("aria-pressed",x===b));words.forEach(w=>w.userData.t=(!i||w.userData.ci===i-1)?1:.1)};pills.appendChild(b)});
-let vx=0,vy=0,drag=false,lx,ly;const auto=still?0:.0035;vy=auto;
-const dz=document.getElementById("drag");
-dz.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;ly=e.clientY;dz.setPointerCapture(e.pointerId);dz.style.cursor="grabbing"});
-dz.addEventListener("pointermove",e=>{if(!drag)return;vy=(e.clientX-lx)*.006;vx=(e.clientY-ly)*.006;lx=e.clientX;ly=e.clientY});
-const up=()=>{drag=false;dz.style.cursor="grab"};dz.addEventListener("pointerup",up);dz.addEventListener("pointercancel",up);
+    /* skill cloud */
+    const CATS={Languages:["Java","JavaScript","C"],Backend:["Spring Boot","Node.js","Express.js","REST APIs","JWT","OAuth2","Spring Security","Microservices","Kafka"],
+      "Data & Cache":["PostgreSQL","MongoDB","Redis","Spring Data JPA","Hibernate","Mongoose"],Frontend:["React.js","Redux Toolkit","Tailwind CSS","HTML5","CSS3"],
+      "DevOps & Tools":["Docker","Maven","Git/GitHub","Render","Vercel","Postman","IntelliJ IDEA","System Design"]};
+    const COL=["#7db4ff","#b49cff","#4fd1b8","#ffb070","#ff8fb0"],names=Object.keys(CATS),words=[],cloud=new THREE.Group();cloud.position.set(0,0,-140);scene.add(cloud);
+    function build(){let i=0;const N=Object.values(CATS).flat().length,RAD=5.4;
+      names.forEach((c,ci)=>CATS[c].forEach(w=>{
+        const cv=document.createElement("canvas"),x=cv.getContext("2d"),f="600 56px Inter,system-ui,sans-serif";x.font=f;const tw=Math.ceil(x.measureText(w).width)+28;cv.width=tw;cv.height=88;
+        x.font=f;x.textAlign="center";x.textBaseline="middle";x.fillStyle=COL[ci];x.shadowColor=COL[ci];x.shadowBlur=12;x.fillText(w,tw/2,44);
+        const sm=new THREE.SpriteMaterial({map:srgb(new THREE.CanvasTexture(cv)),transparent:true,depthWrite:false}),s=new THREE.Sprite(sm);
+        const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.399963;s.position.set(Math.cos(th)*r*RAD,y*RAD,Math.sin(th)*r*RAD);
+        const h=.85,ar=tw/88;s.userData={ci,t:1,a:1,ar,h};s.scale.set(ar*h,h,1);cloud.add(s);words.push(s);i++}))}
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(build);
+    const pills=document.getElementById("pills");
+    ["All",...names].forEach((n,i)=>{const b=document.createElement("button");b.innerHTML="<i></i><span></span>";b.querySelector("span").textContent=n;
+      b.style.setProperty("--d",i?COL[i-1]:"#04101f");if(!i)b.firstChild.style.display="none";b.setAttribute("aria-pressed",!i);
+      b.onclick=()=>{[...pills.children].forEach(x=>x.setAttribute("aria-pressed",x===b));words.forEach(w=>w.userData.t=(!i||w.userData.ci===i-1)?1:.1)};pills.appendChild(b)});
+    let vx=0,vy=0,drag=false,lx,ly;const auto=still?0:.0035;vy=auto;
+    const dz=document.getElementById("drag");
+    dz.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;ly=e.clientY;dz.setPointerCapture(e.pointerId);dz.style.cursor="grabbing"});
+    dz.addEventListener("pointermove",e=>{if(!drag)return;vy=(e.clientX-lx)*.006;vx=(e.clientY-ly)*.006;lx=e.clientX;ly=e.clientY});
+    const up=()=>{drag=false;dz.style.cursor="grab"};dz.addEventListener("pointerup",up);dz.addEventListener("pointercancel",up);
 
-/* layout, scroll, pointer */
-const stops=[...document.querySelectorAll("[data-z]")],zs=stops.map(s=>+s.dataset.z);let centers=[],narrow=false;
-function layout(){narrow=innerWidth<800;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-  centers=stops.map(s=>s.getBoundingClientRect().top+scrollY+s.offsetHeight/2-h/2);
-  planets.forEach((p,i)=>{p.position.set(narrow?0:(i%2?-1:1)*6.8,narrow?3.5:.4,p.userData.z);p.scale.setScalar(narrow?.72:1)});
-  const sx=narrow?0:7,sy=narrow?3.8:1.2,sz=-186;star.position.set(sx,sy,sz);starGlow.forEach(g=>g.position.set(sx,sy,sz-1));
-  star.scale.setScalar(narrow?.75:1)}
-function targetZ(){const y=scrollY;if(y<=centers[0])return zs[0];
-  for(let i=0;i<centers.length-1;i++)if(y<=centers[i+1]){const t=(y-centers[i])/(centers[i+1]-centers[i]);const e=t*t*(3-2*t);return zs[i]+(zs[i+1]-zs[i])*(.5*t+.5*e)}
-  return zs[zs.length-1]}
-let px=0,py=0,mx=0,my=0;
-addEventListener("pointermove",e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5},{passive:true});
-addEventListener("resize",layout);addEventListener("load",layout);layout();setTimeout(layout,600);
-const prog=document.getElementById("prog");
-cam.position.z=targetZ();
-const wp=new THREE.Vector3();
-(function loop(t){
-  const k=still?1:.07;cam.position.z+=(targetZ()-cam.position.z)*k;
-  mx+=(px-mx)*.05;my+=(py-my)*.05;cam.position.x=still?0:mx*1.4;cam.position.y=still?0:-my*.9;cam.rotation.y=-mx*.07;cam.rotation.x=-my*.05;
-  planets.forEach((p,i)=>{if(!still)p.userData.m.rotation.y+=.0022+i*.0006;p.rotation.z=.12*(i-1)});
-  if(!still)star.rotation.y+=.001;
-  if(!drag){vx*=.95;vy+=(auto-vy)*.04}
-  cloud.rotation.y+=vy;cloud.rotation.x=Math.max(-.9,Math.min(.9,cloud.rotation.x+vx));if(!drag)cloud.rotation.x*=.98;vx*=.9;
-  cloud.updateMatrixWorld();
-  for(const s of words){const u=s.userData;u.a+=(u.t-u.a)*.1;s.getWorldPosition(wp);const d=Math.max(0,Math.min(1,(wp.z-cloud.position.z)/5.4*.5+.5));
-    s.material.opacity=(.22+.78*d)*u.a;const k2=.8+.35*d;s.scale.set(u.ar*u.h*k2,u.h*k2,1)}
-  const m=document.documentElement.scrollHeight-innerHeight;prog.style.width=(m>0?scrollY/m*100:0)+"%";
-  R.render(scene,cam);if(!window.__rd){window.__rd=1;dispatchEvent(new Event("scene-ready"))}requestAnimationFrame(loop)})(0);
-})();
+    /* layout, scroll, pointer */
+    const stops=[...document.querySelectorAll("[data-z]")],zs=stops.map(s=>+s.dataset.z);let centers=[],narrow=false;
+    function layout(){narrow=innerWidth<800;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+      centers=stops.map(s=>s.getBoundingClientRect().top+scrollY+s.offsetHeight/2-h/2);
+      planets.forEach((p,i)=>{p.position.set(narrow?0:(i%2?-1:1)*6.8,narrow?3.5:.4,p.userData.z);p.scale.setScalar(narrow?.72:1)});
+      const sx=narrow?0:7,sy=narrow?3.8:1.2,sz=-186;star.position.set(sx,sy,sz);starGlow.forEach(g=>g.position.set(sx,sy,sz-1));
+      star.scale.setScalar(narrow?.75:1)}
+    function targetZ(){const y=scrollY;if(y<=centers[0])return zs[0];
+      for(let i=0;i<centers.length-1;i++)if(y<=centers[i+1]){const t=(y-centers[i])/(centers[i+1]-centers[i]);const e=t*t*(3-2*t);return zs[i]+(zs[i+1]-zs[i])*(.5*t+.5*e)}
+      return zs[zs.length-1]}
+    let px=0,py=0,mx=0,my=0;
+    addEventListener("pointermove",e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5},{passive:true});
+    addEventListener("resize",layout);addEventListener("load",layout);layout();setTimeout(layout,600);
+    const prog=document.getElementById("prog");
+    cam.position.z=targetZ();
+    const wp=new THREE.Vector3();
+    (function loop(t){
+      const k=still?1:.07;cam.position.z+=(targetZ()-cam.position.z)*k;
+      mx+=(px-mx)*.05;my+=(py-my)*.05;cam.position.x=still?0:mx*1.4;cam.position.y=still?0:-my*.9;cam.rotation.y=-mx*.07;cam.rotation.x=-my*.05;
+      planets.forEach((p,i)=>{if(!still)p.userData.m.rotation.y+=.0022+i*.0006;p.rotation.z=.12*(i-1)});
+      if(!still)star.rotation.y+=.001;
+      if(!drag){vx*=.95;vy+=(auto-vy)*.04}
+      cloud.rotation.y+=vy;cloud.rotation.x=Math.max(-.9,Math.min(.9,cloud.rotation.x+vx));if(!drag)cloud.rotation.x*=.98;vx*=.9;
+      cloud.updateMatrixWorld();
+      for(const s of words){const u=s.userData;u.a+=(u.t-u.a)*.1;s.getWorldPosition(wp);const d=Math.max(0,Math.min(1,(wp.z-cloud.position.z)/5.4*.5+.5));
+        s.material.opacity=(.22+.78*d)*u.a;const k2=.8+.35*d;s.scale.set(u.ar*u.h*k2,u.h*k2,1)}
+      const m=document.documentElement.scrollHeight-innerHeight;prog.style.width=(m>0?scrollY/m*100:0)+"%";
+      R.render(scene,cam);if(!window.__rd){window.__rd=1;dispatchEvent(new Event("scene-ready"))}requestAnimationFrame(loop)})(0);
+  })();
 </script>
 <script>
-(function(){const f=document.getElementById("cform"),st=document.getElementById("cstatus"),btn=f.querySelector("button");
-f.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
- if(!d.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)||d.message.trim().length<10){st.textContent="Please add your name, a valid email and a message of at least 10 characters.";return}
- st.textContent="Sending…";btn.disabled=true;
- try{const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
-  if([404,405,501].includes(r.status))throw new Error("nobackend");
-  const j=await r.json().catch(()=>({}));
-  if(r.ok){st.textContent="Message sent. Thank you, I’ll reply soon.";f.reset()}else st.textContent=j.error||"Something went wrong. Please try again."}
- catch(_){location.href="mailto:ayushi1705singh@gmail.com?subject="+encodeURIComponent("Portfolio message from "+d.name)+"&body="+encodeURIComponent(d.message+"\n\n"+d.email);st.textContent="Opening your email app instead."}
- finally{btn.disabled=false}})})();
+  (function(){const f=document.getElementById("cform"),st=document.getElementById("cstatus"),btn=f.querySelector("button");
+    f.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+      if(!d.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)||d.message.trim().length<10){st.textContent="Please add your name, a valid email and a message of at least 10 characters.";return}
+      st.textContent="Sending…";btn.disabled=true;
+      try{const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
+        if([404,405,501].includes(r.status))throw new Error("nobackend");
+        const j=await r.json().catch(()=>({}));
+        if(r.ok){st.textContent="Message sent. Thank you, I’ll reply soon.";f.reset()}else st.textContent=j.error||"Something went wrong. Please try again."}
+      catch(_){location.href="mailto:ayushi1705singh@gmail.com?subject="+encodeURIComponent("Portfolio message from "+d.name)+"&body="+encodeURIComponent(d.message+"\n\n"+d.email);st.textContent="Opening your email app instead."}
+      finally{btn.disabled=false}})})();
 </script>
 </body>
 </html>
